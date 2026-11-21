@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Video eyes">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#13233F"/>
+      <stop offset="1" stop-color="#081120"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7FD1FF" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#3A8BFF" stop-opacity="0.10"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="url(#bg)"/>
+  <rect x="18" y="34" width="92" height="60" rx="12" fill="url(#screen)" stroke="#8FD3FF" stroke-width="4"/>
+  <g fill="#8FD3FF" opacity="0.85">
+    <rect x="26" y="26" width="10" height="6" rx="2"/>
+    <rect x="59" y="26" width="10" height="6" rx="2"/>
+    <rect x="92" y="26" width="10" height="6" rx="2"/>
+    <rect x="26" y="96" width="10" height="6" rx="2"/>
+    <rect x="59" y="96" width="10" height="6" rx="2"/>
+    <rect x="92" y="96" width="10" height="6" rx="2"/>
+  </g>
+  <path d="M56 50 L78 64 L56 78 Z" fill="#FFD166"/>
+  <path d="M30 64 H44" stroke="#8FD3FF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M84 64 H98" stroke="#8FD3FF" stroke-width="4" stroke-linecap="round"/>
+</svg>

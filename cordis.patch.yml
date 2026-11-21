@@ -1,0 +1,6 @@
+# dsh-video: let the agent watch a video instead of guessing from thumbnails.
+# The row config is optional; every key has a sensible default.
+- insert:
+    - id: dsh-video-eyes
+      name: 'dsh-video-eyes'
+      config: {}
