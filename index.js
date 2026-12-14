@@ -18,7 +18,7 @@ import { firstUrl, isUrl, locateYtdlp, resolveSource } from './lib/source.mjs'
 import { buildShots, digestBrief, planTimes, renderMeta, renderMotion, renderShots, renderSound, renderTranscript, renderVelocity, shotStats, teardownBrief, watchBrief } from './lib/evidence.mjs'
 import { ensurePaths, framePath, frameReady, indexId, indexPaths, loadIndex, saveIndex } from './lib/store.mjs'
 import { transcribeVideo } from './lib/asr.mjs'
-import { captureScript, createCaptureStore, finalizeCapture } from './lib/capture.mjs'
+import { captureScript, createCaptureStore, finalizeCapture, startCaptureServer } from './lib/capture.mjs'
 
 export const name = 'dsh-video-eyes'
 export const inject = ['tools']
@@ -278,7 +278,7 @@ function header(index, resolved, cfg) {
 }
 
 /** Register the video tools on a context that has an attachment store. */
-function registerTools(ctx, tools, attachments, cfg, capture) {
+function registerTools(ctx, tools, attachments, cfg, capture, ensureCaptureServer) {
 
   tools.register({
     name: 'video_capture',
@@ -308,12 +308,9 @@ function registerTools(ctx, tools, attachments, cfg, capture) {
           }],
         }
       }
-      const webServer = ctx.get('webServer')
-      if (!webServer || typeof webServer.getOrigin !== 'function') {
-        throw new Error('browser capture needs the local web server, which this composition does not provide')
-      }
       const session = capture.start({ rate: args.rate, maxSeconds: args.maxSeconds })
-      const endpoint = `${webServer.getOrigin()}/api/dsh-video/capture?token=${session.token}`
+      const server = await ensureCaptureServer()
+      const endpoint = `${server.origin}/api/dsh-video/capture?token=${session.token}`
       const js = captureScript(endpoint, { rate: args.rate, maxSeconds: args.maxSeconds })
       const text = [
         'Browser capture prepared.',
@@ -557,31 +554,25 @@ export function apply(ctx, config = {}) {
   const capture = createCaptureStore(cfg)
   log(`ready: ffmpeg=${ffmpeg} ytdlp=${ytdlp || 'missing'}`)
 
-  // Loopback receiver for browser recordings. The page posts a WebM body;
-  // nothing is read from the user's session or credentials.
-  ctx.inject(['webServer'], (webCtx) => {
-    webCtx.effect(() => webCtx.webServer.register({
-      kind: 'prefix',
-      path: '/api/dsh-video/capture',
-      handler: (req, res) => {
-        let url
-        try {
-          url = new URL(req.url || '/', 'http://127.0.0.1')
-        } catch {
-          res.writeHead(400)
-          res.end()
-          return
-        }
-        capture.handle(req, res, url)
-      },
-    }))
-    log('capture route ready at /api/dsh-video/capture')
+  // The recording lands on a listener this plugin owns, not on DSH's web
+  // server: DSH refuses cross-site browser requests before route policy, and
+  // the page that records the video is (by definition) another site. The
+  // listener starts on first use, binds 127.0.0.1 only, and closes with the
+  // plugin. See startCaptureServer in lib/capture.mjs.
+  let captureServer
+  const ensureCaptureServer = async () => {
+    if (!captureServer) captureServer = await startCaptureServer(capture)
+    return captureServer
+  }
+  ctx.effect(() => () => {
+    const server = captureServer
+    captureServer = undefined
+    server?.close()
   })
 
   // Images can only be committed when an attachment store is mounted, exactly
   // like the built-in read_image tool.
   ctx.inject(['attachments'], (attachmentsCtx) => {
-    registerTools(attachmentsCtx, ctx.tools, attachmentsCtx.attachments, cfg, capture)
+    registerTools(attachmentsCtx, ctx.tools, attachmentsCtx.attachments, cfg, capture, ensureCaptureServer)
   })
 }
-

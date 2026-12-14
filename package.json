@@ -1,6 +1,6 @@
 {
   "name": "dsh-video-eyes",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Watch videos with DSH: keyframes, timestamped transcript, shot list and a production teardown.",
   "license": "MIT",
   "author": "dsh-video contributors",

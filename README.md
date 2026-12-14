@@ -157,9 +157,12 @@ video_capture({ token })               → waits, remuxes, returns a local path
 video_open({ source: <that path> })    → index, frames, digest, teardown
 ```
 
-The plugin registers `POST /api/dsh-video/capture` on the DSH web server, so no
-extra process or port is needed. Nothing is read from the browser's session:
-the page only records the frames it is already decoding.
+The plugin starts its own loopback listener (`127.0.0.1`, random port) for the
+recording and closes it with the plugin. It cannot use DSH's web server: since
+0.3, `api-request-trust` refuses cross-site browser requests before route policy
+runs, and a page recording itself posts from the video site's origin. Uploads
+need the random per-session token in the query string. Nothing is read from the
+browser's session: the page only records the frames it is already decoding.
 
 Costs: recording runs in real time; `rate: 2` halves the wait but pitch-shifts
 the audio; the page must be able to play the video at all. For platforms that

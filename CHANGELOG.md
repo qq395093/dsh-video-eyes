@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1 — 2026-12-14
+
+- Fix `video_capture` on DSH 0.3: the recording now lands on a loopback listener
+  owned by the plugin (127.0.0.1, random port, random per-session token, closed
+  with the plugin) instead of a route on DSH's web server. DSH 0.3's
+  `api-request-trust` refuses cross-site browser requests (foreign `Origin` /
+  `Sec-Fetch-Site: cross-site`) before route policy runs, so a page-side POST to
+  the DSH web server could never reach the plugin.
+- README: documented the listener change.
+
 ## 0.1.0 — 2026-11-21
 
 First public release.
